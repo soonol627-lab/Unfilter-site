@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unfilter — See yourself clearly</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --teal-50: #e0f5f1;
+  --teal-100: #b3e6dc;
+  --teal-400: #2aafa0;
+  --teal-500: #1d9e8f;
+  --teal-600: #117a6e;
+  --teal-800: #0a4f48;
+  --blue-50: #e8f4fd;
+  --blue-100: #c2e0f8;
+  --blue-400: #3b9edd;
+  --blue-500: #1a7ec8;
+  --blue-600: #0f5fa0;
+  --blue-800: #083d6a;
+  --sage-50: #eef4ee;
+  --sage-400: #6a9e7a;
+  --neutral-50: #f7f8f9;
+  --neutral-100: #eef0f2;
+  --neutral-200: #dde1e5;
+  --neutral-400: #8e97a2;
+  --neutral-700: #3a4450;
+  --neutral-900: #1a2230;
+  --white: #ffffff;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md: 0 6px 24px rgba(0,0,0,0.09);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--neutral-900);
+  background: var(--white);
+  line-height: 1.65;
+  font-size: 16px;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.25; }
+.serif { font-family: 'DM Serif Display', serif; }
+p { color: var(--neutral-700); }
+
+/* Pages other than the homepage need top clearance for the fixed nav */
+main { padding-top: 64px; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 5vw; height: 64px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--neutral-100);
+  transition: box-shadow 0.3s;
+}
+nav.scrolled { box-shadow: var(--shadow-sm); }
+
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--teal-600);
+  text-decoration: none;
+  letter-spacing: -0.3px;
+}
+.nav-logo span { color: var(--blue-500); }
+
+.nav-links {
+  display: flex; gap: 2rem; list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  text-decoration: none; font-size: 14px; font-weight: 400;
+  color: var(--neutral-700);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--teal-500); }
+.nav-links a.active { color: var(--teal-600); font-weight: 500; }
+
+.nav-cta {
+  background: var(--teal-500); color: var(--white) !important;
+  padding: 8px 20px; border-radius: 100px;
+  font-weight: 500 !important;
+  transition: background 0.2s, transform 0.15s !important;
+}
+.nav-cta:hover { background: var(--teal-600) !important; transform: translateY(-1px); }
+
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 4px; background: none; border: none;
+}
+.hamburger span {
+  width: 22px; height: 2px; background: var(--neutral-700);
+  border-radius: 2px; transition: all 0.3s;
+}
+
+.mobile-menu {
+  display: none; position: fixed; top: 64px; left: 0; right: 0;
+  background: var(--white); padding: 1.5rem 5vw;
+  border-bottom: 1px solid var(--neutral-100);
+  box-shadow: var(--shadow-md); z-index: 99;
+}
+.mobile-menu.open { display: block; }
+.mobile-menu a {
+  display: block; padding: 0.65rem 0;
+  font-size: 15px; color: var(--neutral-700);
+  text-decoration: none; border-bottom: 1px solid var(--neutral-100);
+}
+.mobile-menu a:last-child { border-bottom: none; }
+.mobile-menu a.active { color: var(--teal-600); font-weight: 500; }
+
+/* SECTIONS */
+section { padding: 6rem 5vw; }
+.container { max-width: 1120px; margin: 0 auto; }
+
+.section-eyebrow {
+  font-size: 12px; font-weight: 500; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--teal-500);
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-family: 'DM Serif Display', serif;
+  color: var(--neutral-900);
+  margin-bottom: 1rem;
+}
+
+.section-sub {
+  font-size: 17px; color: var(--neutral-400);
+  max-width: 560px; line-height: 1.7;
+}
+
+/* HERO */
+#home {
+  min-height: 100vh; display: flex; align-items: center;
+  padding-top: 100px;
+  background: linear-gradient(160deg, #f0faf8 0%, #e8f4fd 50%, #f7f8f9 100%);
+  position: relative; overflow: hidden;
+}
+
+.hero-blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0.25; pointer-events: none;
+}
+.blob-1 { width: 500px; height: 500px; background: var(--teal-400); top: -100px; right: -150px; }
+.blob-2 { width: 350px; height: 350px; background: var(--blue-400); bottom: 50px; left: -100px; }
+
+.hero-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal-50); color: var(--teal-600);
+  border: 1px solid var(--teal-100);
+  font-size: 13px; font-weight: 500;
+  padding: 6px 14px; border-radius: 100px;
+  margin-bottom: 1.5rem;
+}
+.hero-tag-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal-400); }
+
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.1; color: var(--neutral-900);
+  margin-bottom: 1.25rem;
+}
+.hero-title em { font-style: italic; color: var(--teal-500); }
+
+.hero-desc {
+  font-size: 18px; color: var(--neutral-700);
+  line-height: 1.7; margin-bottom: 2rem; max-width: 480px;
+}
+
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal-500); color: var(--white);
+  padding: 13px 28px; border-radius: 100px;
+  font-size: 15px; font-weight: 500;
+  text-decoration: none; border: none; cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(29,158,143,0.3);
+}
+.btn-primary:hover { background: var(--teal-600); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(29,158,143,0.35); }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--neutral-700);
+  padding: 13px 24px; border-radius: 100px;
+  font-size: 15px; font-weight: 500;
+  text-decoration: none; border: 1.5px solid var(--neutral-200);
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--teal-400); color: var(--teal-600); }
+
+.hero-stats {
+  display: flex; gap: 2rem; margin-top: 2.5rem;
+  padding-top: 2rem; border-top: 1px solid var(--neutral-200);
+}
+.stat-num { font-size: 26px; font-weight: 500; color: var(--teal-600); }
+.stat-label { font-size: 12px; color: var(--neutral-400); margin-top: 2px; }
+
+/* HERO CARD MOCKUP */
+.hero-visual {
+  display: flex; justify-content: center; align-items: center;
+  position: relative;
+}
+
+.phone-frame {
+  width: 260px;
+  background: var(--white);
+  border-radius: 36px;
+  padding: 24px 18px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.14), 0 0 0 1px rgba(0,0,0,0.06);
+  position: relative; z-index: 2;
+}
+
+.phone-notch {
+  width: 80px; height: 6px; background: var(--neutral-200);
+  border-radius: 3px; margin: 0 auto 20px;
+}
+
+.app-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.app-greeting { font-size: 13px; color: var(--neutral-400); }
+.app-name { font-size: 16px; font-weight: 500; color: var(--neutral-900); }
+.app-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal-100), var(--blue-100));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; color: var(--teal-600);
+}
+
+.mood-card {
+  background: linear-gradient(135deg, var(--teal-50), var(--blue-50));
+  border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  border: 1px solid var(--teal-100);
+}
+.mood-title { font-size: 11px; font-weight: 500; color: var(--teal-600); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px; }
+.mood-emojis { display: flex; gap: 8px; justify-content: center; }
+.mood-emoji {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+  transition: transform 0.2s;
+}
+.mood-emoji.active { background: var(--white); box-shadow: 0 2px 8px rgba(0,0,0,0.1); transform: scale(1.15); }
+
+.mini-card {
+  background: var(--neutral-50); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 10px;
+  border: 1px solid var(--neutral-100);
+}
+.mini-card-row { display: flex; justify-content: space-between; align-items: center; }
+.mini-label { font-size: 12px; color: var(--neutral-400); }
+.mini-val { font-size: 13px; font-weight: 500; color: var(--neutral-900); }
+.progress-bar { height: 5px; background: var(--neutral-200); border-radius: 3px; margin-top: 8px; }
+.progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--teal-400), var(--blue-400)); }
+
+.affirmation {
+  background: linear-gradient(135deg, var(--blue-500), var(--teal-500));
+  border-radius: 14px; padding: 14px;
+  color: var(--white); font-size: 12px;
+  line-height: 1.5; font-style: italic;
+}
+.affirmation-label { font-size: 10px; font-weight: 500; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+
+.floating-card {
+  position: absolute; background: var(--white);
+  border-radius: 14px; padding: 12px 16px;
+  box-shadow: var(--shadow-md); font-size: 13px;
+  border: 1px solid var(--neutral-100);
+  animation: float 4s ease-in-out infinite;
+}
+.fc-1 { right: -30px; top: 60px; animation-delay: 0s; }
+.fc-2 { left: -40px; bottom: 80px; animation-delay: 2s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* HOME PAGE EXTRAS (teaser cards linking to other pages) */
+#home-teasers { background: var(--neutral-50); }
+.teaser-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem; margin-top: 3rem;
+}
+.teaser-card {
+  background: var(--white); border: 1px solid var(--neutral-100);
+  border-radius: var(--radius-lg); padding: 2rem;
+  text-decoration: none; display: block;
+  transition: all 0.25s; position: relative; overflow: hidden;
+}
+.teaser-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--teal-400), var(--blue-400));
+  opacity: 0; transition: opacity 0.25s;
+}
+.teaser-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); }
+.teaser-card:hover::before { opacity: 1; }
+.teaser-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 1.25rem;
+}
+.teaser-card h3 { font-size: 17px; font-weight: 500; margin-bottom: 0.5rem; color: var(--neutral-900); }
+.teaser-card p { font-size: 14px; color: var(--neutral-400); line-height: 1.65; margin-bottom: 0; }
+.teaser-link { display: inline-block; margin-top: 1rem; font-size: 13px; font-weight: 500; color: var(--teal-500); }
+
+/* ABOUT */
+#about { background: var(--neutral-50); }
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center; margin-top: 3rem;
+}
+
+.about-pillars { display: flex; flex-direction: column; gap: 1rem; }
+.pillar {
+  display: flex; gap: 1rem; align-items: flex-start;
+  background: var(--white); border-radius: var(--radius-md);
+  padding: 1.25rem; border: 1px solid var(--neutral-100);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.pillar:hover { box-shadow: var(--shadow-md); transform: translateX(4px); }
+.pillar-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.pi-teal { background: var(--teal-50); }
+.pi-blue { background: var(--blue-50); }
+.pi-sage { background: var(--sage-50); }
+.pillar-text h4 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.pillar-text p { font-size: 14px; color: var(--neutral-400); }
+
+/* FEATURES */
+#features { background: var(--white); }
+.features-header { text-align: center; max-width: 600px; margin: 0 auto 4rem; }
+.features-header .section-sub { margin: 0 auto; }
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.feature-card {
+  background: var(--white); border: 1px solid var(--neutral-100);
+  border-radius: var(--radius-lg); padding: 2rem;
+  transition: all 0.25s; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--teal-400), var(--blue-400));
+  opacity: 0; transition: opacity 0.25s;
+}
+.feature-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); }
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 1.25rem;
+}
+.fi-teal { background: var(--teal-50); }
+.fi-blue { background: var(--blue-50); }
+.fi-sage { background: var(--sage-50); }
+
+.feature-card h3 { font-size: 17px; font-weight: 500; margin-bottom: 0.5rem; }
+.feature-card p { font-size: 14px; color: var(--neutral-400); line-height: 1.65; }
+
+.feature-tag {
+  display: inline-block; margin-top: 1rem;
+  font-size: 11px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--teal-500);
+}
+
+/* RESOURCES */
+#resources { background: linear-gradient(180deg, var(--teal-50) 0%, var(--white) 100%); }
+.resources-header { margin-bottom: 3rem; }
+
+.resources-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.resource-card {
+  background: var(--white); border-radius: var(--radius-md);
+  padding: 1.75rem; border: 1px solid var(--neutral-100);
+  display: flex; gap: 1.25rem; align-items: flex-start;
+  transition: all 0.2s;
+}
+.resource-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+.resource-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--teal-50); color: var(--teal-600);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500; flex-shrink: 0;
+}
+.resource-card h4 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.resource-card p { font-size: 14px; color: var(--neutral-400); }
+
+/* SCHOOLS */
+#schools { background: var(--white); }
+.schools-inner {
+  background: linear-gradient(135deg, var(--teal-800), var(--blue-800));
+  border-radius: var(--radius-xl); padding: 4rem;
+  display: grid; grid-template-columns: 1.2fr 1fr;
+  gap: 4rem; align-items: center;
+}
+.schools-inner .section-eyebrow { color: var(--teal-100); }
+.schools-inner .section-title { color: var(--white); }
+.schools-inner .section-sub { color: rgba(255,255,255,0.65); }
+
+.schools-features { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+.school-feature {
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.school-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; font-size: 11px; color: var(--white);
+}
+.school-feature p { font-size: 15px; color: rgba(255,255,255,0.8); margin: 0; }
+
+.schools-form-card {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-lg); padding: 2rem;
+}
+.schools-form-card h4 { color: var(--white); font-size: 18px; margin-bottom: 1.25rem; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px 14px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-sm); color: var(--white); font-size: 14px;
+  font-family: 'Inter', sans-serif; outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.35); }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--teal-400); }
+.form-group select option { background: var(--teal-800); }
+
+.btn-white {
+  width: 100%; padding: 12px; border-radius: 100px;
+  background: var(--white); color: var(--teal-700);
+  font-size: 15px; font-weight: 500; border: none; cursor: pointer;
+  transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.btn-white:hover { background: var(--teal-50); transform: translateY(-1px); }
+
+/* WAITLIST */
+#waitlist { background: var(--neutral-50); }
+.waitlist-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+}
+
+.waitlist-perks { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.perk {
+  display: flex; gap: 10px; align-items: center;
+  font-size: 15px; color: var(--neutral-700);
+}
+.perk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-400); flex-shrink: 0; }
+
+.waitlist-card {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 2.5rem; border: 1px solid var(--neutral-100);
+  box-shadow: var(--shadow-sm);
+}
+.waitlist-card h3 { font-size: 22px; font-weight: 500; margin-bottom: 0.5rem; }
+.waitlist-card p { font-size: 14px; color: var(--neutral-400); margin-bottom: 1.75rem; }
+
+.wl-form-group { margin-bottom: 1rem; }
+.wl-form-group input, .wl-form-group select {
+  width: 100%; padding: 12px 16px;
+  border: 1.5px solid var(--neutral-200);
+  border-radius: var(--radius-sm); font-size: 15px;
+  font-family: 'Inter', sans-serif; outline: none; color: var(--neutral-900);
+  transition: border-color 0.2s;
+}
+.wl-form-group input:focus, .wl-form-group select:focus { border-color: var(--teal-400); }
+.wl-form-group input::placeholder { color: var(--neutral-400); }
+
+.counter-strip {
+  margin-top: 1.5rem; padding-top: 1.25rem;
+  border-top: 1px solid var(--neutral-100);
+  display: flex; align-items: center; gap: 10px;
+}
+.avatar-stack { display: flex; }
+.avatar-mini {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--white);
+  background: linear-gradient(135deg, var(--teal-100), var(--blue-100));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; color: var(--teal-700);
+  margin-left: -8px;
+}
+.avatar-mini:first-child { margin-left: 0; }
+.counter-text { font-size: 13px; color: var(--neutral-400); }
+.counter-text strong { color: var(--neutral-900); }
+
+/* CONTACT */
+#contact { background: var(--white); }
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1.5fr;
+  gap: 4rem; margin-top: 3rem; align-items: start;
+}
+
+.contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+.contact-item { display: flex; gap: 1rem; align-items: flex-start; }
+.contact-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--teal-50); display: flex; align-items: center;
+  justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.contact-item h4 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.contact-item p { font-size: 13px; color: var(--neutral-400); }
+
+.contact-form {
+  background: var(--neutral-50); border-radius: var(--radius-lg);
+  padding: 2.5rem; border: 1px solid var(--neutral-100);
+}
+
+.cf-group { margin-bottom: 1.25rem; }
+.cf-group label { display: block; font-size: 13px; font-weight: 500; color: var(--neutral-700); margin-bottom: 6px; }
+.cf-group input, .cf-group textarea, .cf-group select {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--neutral-200); border-radius: var(--radius-sm);
+  font-size: 14px; font-family: 'Inter', sans-serif;
+  color: var(--neutral-900); outline: none;
+  transition: border-color 0.2s; background: var(--white);
+}
+.cf-group input:focus, .cf-group textarea:focus, .cf-group select:focus { border-color: var(--teal-400); }
+.cf-group input::placeholder, .cf-group textarea::placeholder { color: var(--neutral-400); }
+.cf-group textarea { resize: vertical; min-height: 120px; }
+
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* FOOTER */
+footer {
+  background: var(--neutral-900); color: rgba(255,255,255,0.6);
+  padding: 4rem 5vw 2rem;
+}
+
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem; margin-bottom: 3rem;
+}
+
+.footer-logo {
+  font-family: 'DM Serif Display', serif; font-size: 22px;
+  color: var(--white); margin-bottom: 0.75rem; display: block;
+}
+.footer-logo span { color: var(--teal-400); }
+.footer-desc { font-size: 14px; line-height: 1.7; max-width: 260px; }
+
+.footer-col h5 { color: var(--white); font-size: 13px; font-weight: 500; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.8px; }
+.footer-col a { display: block; font-size: 14px; margin-bottom: 0.6rem; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; }
+.footer-col a:hover { color: var(--teal-400); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px;
+}
+
+/* ANIMATIONS */
+.fade-up {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+.success-msg {
+  display: none; padding: 12px 16px;
+  background: var(--teal-50); border: 1px solid var(--teal-100);
+  border-radius: var(--radius-sm); color: var(--teal-600);
+  font-size: 14px; margin-top: 1rem;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero-desc { margin: 0 auto 2rem; }
+  .hero-actions { justify-content: center; }
+  .hero-stats { justify-content: center; }
+  .hero-visual { display: none; }
+  .about-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .teaser-grid { grid-template-columns: 1fr; }
+  .resources-grid { grid-template-columns: 1fr; }
+  .schools-inner { grid-template-columns: 1fr; padding: 2.5rem; }
+  .waitlist-inner { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .cf-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  section { padding: 4rem 5vw; }
+  .features-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+}
+
+
+/* PAGE SWITCHING (single-file navigation) */
+.page { display: none; }
+.page.active { display: block; }
+
+</style>
+</head>
+<body>
+<nav id="navbar">
+  <a href="#home" class="nav-logo nav-link" data-page="home">Unfilter<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" class="nav-link" data-page="about">About</a></li>
+    <li><a href="#features" class="nav-link" data-page="features">Features</a></li>
+    <li><a href="#resources" class="nav-link" data-page="resources">Resources</a></li>
+    <li><a href="#schools" class="nav-link" data-page="schools">Schools</a></li>
+    <li><a href="#waitlist" class="nav-link" data-page="waitlist">Waitlist</a></li>
+    <li><a href="#contact" class="nav-link" data-page="contact">Contact</a></li>
+    <li><a href="#waitlist" class="nav-cta nav-link" data-page="waitlist">Join Waitlist</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="nav-link" data-page="about" onclick="closeMobile()">About</a>
+  <a href="#features" class="nav-link" data-page="features" onclick="closeMobile()">Features</a>
+  <a href="#resources" class="nav-link" data-page="resources" onclick="closeMobile()">Resources</a>
+  <a href="#schools" class="nav-link" data-page="schools" onclick="closeMobile()">Schools</a>
+  <a href="#waitlist" class="nav-link" data-page="waitlist" onclick="closeMobile()">Waitlist</a>
+  <a href="#contact" class="nav-link" data-page="contact" onclick="closeMobile()">Contact</a>
+  <a href="#waitlist" class="nav-link" data-page="waitlist" onclick="closeMobile()">Join Waitlist</a>
+</div>
+
+<main>
+<div class="page active" id="page-home">
+
+<section id="home">
+  <div class="hero-blob blob-1"></div>
+  <div class="hero-blob blob-2"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-tag"><span class="hero-tag-dot"></span>Mental wellness for the digital age</div>
+        <h1 class="hero-title">See yourself <em>clearly</em>, without the filter</h1>
+        <p class="hero-desc">Unfilter helps teens and young adults build healthier relationships with social media — reducing comparison, anxiety, and digital pressure, one day at a time.</p>
+        <div class="hero-actions">
+          <a href="#waitlist" class="btn-primary nav-link" data-page="waitlist">Get early access →</a>
+          <a href="#features" class="btn-secondary nav-link" data-page="features">See how it works</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num">72%</div>
+            <div class="stat-label">of teens report social media pressure</div>
+          </div>
+          <div>
+            <div class="stat-num">3×</div>
+            <div class="stat-label">higher anxiety rates since 2012</div>
+          </div>
+          <div>
+            <div class="stat-num">Free</div>
+            <div class="stat-label">to start, always</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="app-header">
+            <div>
+              <div class="app-greeting">Good morning 🌿</div>
+              <div class="app-name">Alex</div>
+            </div>
+            <div class="app-avatar">A</div>
+          </div>
+          <div class="mood-card">
+            <div class="mood-title">How are you feeling?</div>
+            <div class="mood-emojis">
+              <div class="mood-emoji">😔</div>
+              <div class="mood-emoji">😐</div>
+              <div class="mood-emoji active">🙂</div>
+              <div class="mood-emoji">😊</div>
+              <div class="mood-emoji">🌟</div>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-row">
+              <span class="mini-label">Screen time today</span>
+              <span class="mini-val">1h 24m</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-row">
+              <span class="mini-label">Mindful streak</span>
+              <span class="mini-val">🔥 7 days</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+          </div>
+          <div class="affirmation">
+            <div class="affirmation-label">Daily affirmation</div>
+            "Your worth isn't measured in likes. You are enough, exactly as you are."
+          </div>
+        </div>
+        <div class="floating-card fc-1">✅ Mindful check-in done</div>
+        <div class="floating-card fc-2">🧘 3-min breathing ready</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="home-teasers">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-eyebrow">Explore Unfilter</div>
+      <h2 class="section-title">Everything lives in its own place</h2>
+      <p class="section-sub">Jump straight to what you're looking for.</p>
+    </div>
+    <div class="teaser-grid">
+      <a href="#about" class="teaser-card nav-link fade-up" data-page="about">
+        <div class="teaser-icon pi-teal">🌱</div>
+        <h3>About us</h3>
+        <p>Why we built Unfilter, and the principles behind it.</p>
+        <span class="teaser-link">Learn more →</span>
+      </a>
+      <a href="#features" class="teaser-card nav-link fade-up" data-page="features">
+        <div class="teaser-icon pi-blue">📱</div>
+        <h3>Features</h3>
+        <p>Mood check-ins, screen time insights, mindfulness, and more.</p>
+        <span class="teaser-link">See features →</span>
+      </a>
+      <a href="#resources" class="teaser-card nav-link fade-up" data-page="resources">
+        <div class="teaser-icon pi-sage">📚</div>
+        <h3>Resources</h3>
+        <p>Practical tips for building healthier digital habits today.</p>
+        <span class="teaser-link">Browse resources →</span>
+      </a>
+      <a href="#schools" class="teaser-card nav-link fade-up" data-page="schools">
+        <div class="teaser-icon pi-teal">🏫</div>
+        <h3>For schools</h3>
+        <p>Bring digital wellness curriculum to your school or org.</p>
+        <span class="teaser-link">Partner with us →</span>
+      </a>
+      <a href="#waitlist" class="teaser-card nav-link fade-up" data-page="waitlist">
+        <div class="teaser-icon pi-blue">⭐</div>
+        <h3>Join the waitlist</h3>
+        <p>Be among the first to use Unfilter when we launch.</p>
+        <span class="teaser-link">Reserve a spot →</span>
+      </a>
+      <a href="#contact" class="teaser-card nav-link fade-up" data-page="contact">
+        <div class="teaser-icon pi-sage">💬</div>
+        <h3>Contact</h3>
+        <p>Questions, ideas, or just want to say hello? We're listening.</p>
+        <span class="teaser-link">Get in touch →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="page" id="page-about">
+
+<section id="about">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-eyebrow">Our mission</div>
+      <h2 class="section-title">Built for a generation that grew up online</h2>
+      <p class="section-sub">Unfilter was created by young people who understand firsthand what it means to grow up in the age of social media pressure, filters, and endless comparison.</p>
+    </div>
+    <div class="about-grid">
+      <div class="fade-up">
+        <p style="font-size:16px; line-height:1.8; margin-bottom:1.5rem;">
+          Social media was supposed to connect us — but for millions of teens, it's become a source of anxiety, low self-esteem, and burnout. Unfilter gives you practical tools to reclaim your mental space and find calm in a noisy digital world.
+        </p>
+        <p style="font-size:16px; line-height:1.8; color: var(--neutral-400);">
+          We combine mood tracking, mindfulness exercises, journaling, and AI-powered encouragement into one gentle, supportive app designed specifically for teens and young adults.
+        </p>
+      </div>
+      <div class="about-pillars fade-up">
+        <div class="pillar">
+          <div class="pillar-icon pi-teal">🌱</div>
+          <div class="pillar-text">
+            <h4>Evidence-based approaches</h4>
+            <p>Our content is reviewed by mental health professionals using CBT, DBT, and mindfulness research.</p>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon pi-blue">🔒</div>
+          <div class="pillar-text">
+            <h4>Privacy first, always</h4>
+            <p>We never sell your data. Your journal, moods, and check-ins stay completely private.</p>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon pi-sage">💬</div>
+          <div class="pillar-text">
+            <h4>Built with young people</h4>
+            <p>Designed by teens, reviewed by counselors — this is a tool that actually speaks your language.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="page" id="page-features">
+
+<section id="features">
+  <div class="container">
+    <div class="features-header fade-up">
+      <div class="section-eyebrow">Features</div>
+      <h2 class="section-title">Everything you need to find your calm</h2>
+      <p class="section-sub">Start with two or three features. Build a habit. Unfilter grows with you.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon fi-teal">😊</div>
+        <h3>Daily mood check-ins</h3>
+        <p>A quick, low-pressure check-in that helps you notice emotional patterns and understand what's affecting your mental health day to day.</p>
+        <span class="feature-tag">Core feature</span>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon fi-blue">📱</div>
+        <h3>Screen time insights</h3>
+        <p>See exactly how much time you're spending on social media and which apps are triggering stress or comparison spirals.</p>
+        <span class="feature-tag">Core feature</span>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon fi-teal">🌿</div>
+        <h3>Mindfulness exercises</h3>
+        <p>Short, guided breathing and grounding exercises designed to fit in a school hallway, a bathroom break, or a quiet moment at home.</p>
+        <span class="feature-tag">Core feature</span>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon fi-sage">✍️</div>
+        <h3>Guided journaling</h3>
+        <p>Thoughtful prompts that help you process social media moments, reframe comparison thoughts, and reflect on your true self.</p>
+        <span class="feature-tag">Premium</span>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon fi-blue">🤖</div>
+        <h3>AI encouragement coach</h3>
+        <p>A supportive, non-judgmental AI chatbot available anytime you need a kind word, a coping strategy, or just someone to talk to.</p>
+        <span class="feature-tag">Premium</span>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon fi-teal">⭐</div>
+        <h3>Daily affirmations</h3>
+        <p>Personalized affirmations rooted in what matters to you — a gentle reminder each morning that you are more than your feed.</p>
+        <span class="feature-tag">Core feature</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="page" id="page-resources">
+
+<section id="resources">
+  <div class="container">
+    <div class="resources-header fade-up">
+      <div class="section-eyebrow">Resources</div>
+      <h2 class="section-title">You don't have to figure this out alone</h2>
+      <p class="section-sub">Unfilter is a starting point. Here are additional resources and approaches we recommend for building long-term digital wellbeing.</p>
+    </div>
+    <div class="resources-grid">
+      <div class="resource-card fade-up">
+        <div class="resource-num">1</div>
+        <div>
+          <h4>Set intentional social media boundaries</h4>
+          <p>Use app timers and "no phone" hours — especially in the morning and before bed — to create space between you and the scroll.</p>
+        </div>
+      </div>
+      <div class="resource-card fade-up">
+        <div class="resource-num">2</div>
+        <div>
+          <h4>Curate your feed intentionally</h4>
+          <p>Unfollow accounts that make you feel worse about yourself. Follow creators who inspire without comparing. Your feed is yours to shape.</p>
+        </div>
+      </div>
+      <div class="resource-card fade-up">
+        <div class="resource-num">3</div>
+        <div>
+          <h4>Talk to someone you trust</h4>
+          <p>A school counselor, therapist, trusted parent, or peer group can help when social media pressure feels overwhelming. Apps are a complement, not a substitute.</p>
+        </div>
+      </div>
+      <div class="resource-card fade-up">
+        <div class="resource-num">4</div>
+        <div>
+          <h4>Practice the 5-4-3-2-1 grounding technique</h4>
+          <p>When comparison anxiety spikes: name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste. Brings you back to the present.</p>
+        </div>
+      </div>
+      <div class="resource-card fade-up">
+        <div class="resource-num">5</div>
+        <div>
+          <h4>Remember: filters aren't reality</h4>
+          <p>Social media shows highlight reels, not real life. The person whose life looks perfect is also struggling — you just don't see those posts.</p>
+        </div>
+      </div>
+      <div class="resource-card fade-up">
+        <div class="resource-num">6</div>
+        <div>
+          <h4>Move your body to reset your mind</h4>
+          <p>Even a 10-minute walk can break a social media spiral. Physical movement is one of the most evidence-backed tools for anxiety relief.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="page" id="page-schools">
+
+<section id="schools">
+  <div class="container">
+    <div class="schools-inner fade-up">
+      <div>
+        <div class="section-eyebrow">Schools & Organizations</div>
+        <h2 class="section-title" style="color:white;">Bring Unfilter to your school or community</h2>
+        <p class="section-sub">We partner with schools, counseling programs, and youth organizations to deliver digital wellness education at scale — with dashboards, curriculum, and professional support.</p>
+        <div class="schools-features">
+          <div class="school-feature">
+            <div class="school-check">✓</div>
+            <p>Classroom-ready digital wellness curriculum</p>
+          </div>
+          <div class="school-feature">
+            <div class="school-check">✓</div>
+            <p>Counselor dashboards with anonymous group insights</p>
+          </div>
+          <div class="school-feature">
+            <div class="school-check">✓</div>
+            <p>Student licenses with free and premium tiers</p>
+          </div>
+          <div class="school-feature">
+            <div class="school-check">✓</div>
+            <p>Mental health grant support for qualifying schools</p>
+          </div>
+          <div class="school-feature">
+            <div class="school-check">✓</div>
+            <p>Parent and educator training workshops</p>
+          </div>
+        </div>
+      </div>
+      <div class="schools-form-card">
+        <h4>Request a partnership</h4>
+        <div class="form-group">
+          <label>Your name</label>
+          <input type="text" placeholder="Ms. Johnson">
+        </div>
+        <div class="form-group">
+          <label>School / Organization</label>
+          <input type="text" placeholder="Lincoln High School">
+        </div>
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" placeholder="you@school.edu">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select>
+            <option>Counselor</option>
+            <option>Teacher / Educator</option>
+            <option>Administrator</option>
+            <option>Parent / Guardian</option>
+            <option>Nonprofit / Community org</option>
+          </select>
+        </div>
+        <button class="btn-white" onclick="schoolSubmit(this)">Send request →</button>
+        <div class="success-msg" id="schoolSuccess">✅ Thank you! We'll be in touch within 48 hours.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="page" id="page-waitlist">
+
+<section id="waitlist">
+  <div class="container">
+    <div class="waitlist-inner">
+      <div class="fade-up">
+        <div class="section-eyebrow">Early access</div>
+        <h2 class="section-title">Be among the first to use Unfilter</h2>
+        <p class="section-sub">We're building in public and launching with a small group of early users. Join the waitlist and help shape the product.</p>
+        <div class="waitlist-perks">
+          <div class="perk"><span class="perk-dot"></span>Free lifetime access to core features</div>
+          <div class="perk"><span class="perk-dot"></span>Early access to premium features during beta</div>
+          <div class="perk"><span class="perk-dot"></span>Opportunity to give direct product feedback</div>
+          <div class="perk"><span class="perk-dot"></span>Exclusive founding member badge in-app</div>
+          <div class="perk"><span class="perk-dot"></span>First to know about school partnership programs</div>
+        </div>
+      </div>
+      <div class="waitlist-card fade-up">
+        <h3>Join the waitlist</h3>
+        <p>Launching soon on iOS and Android. No spam — only real updates.</p>
+        <div class="wl-form-group">
+          <input type="text" placeholder="Your first name" id="wlName">
+        </div>
+        <div class="wl-form-group">
+          <input type="email" placeholder="Your email address" id="wlEmail">
+        </div>
+        <div class="wl-form-group">
+          <select id="wlRole">
+            <option value="">I am a… (optional)</option>
+            <option>High school student</option>
+            <option>College student</option>
+            <option>Young adult (18–25)</option>
+            <option>Parent / Guardian</option>
+            <option>Educator or counselor</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="width:100%; justify-content:center;" onclick="waitlistSubmit(this)">Reserve my spot →</button>
+        <div class="success-msg" id="wlSuccess">🎉 You're on the list! We'll reach out soon.</div>
+        <div class="counter-strip">
+          <div class="avatar-stack">
+            <div class="avatar-mini">JK</div>
+            <div class="avatar-mini">AM</div>
+            <div class="avatar-mini">TR</div>
+            <div class="avatar-mini">+</div>
+          </div>
+          <div class="counter-text"><strong>247 people</strong> already on the waitlist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="page" id="page-contact">
+
+<section id="contact">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-eyebrow">Contact</div>
+      <h2 class="section-title">Let's talk</h2>
+      <p class="section-sub">Whether you have a question, want to collaborate, or just want to say hello — we'd love to hear from you.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info fade-up">
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div>
+            <h4>Email us</h4>
+            <p>hello@unfilterapp.com</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🤝</div>
+          <div>
+            <h4>Partnerships</h4>
+            <p>schools@unfilterapp.com</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📰</div>
+          <div>
+            <h4>Press & Media</h4>
+            <p>press@unfilterapp.com</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h4>Based in</h4>
+            <p>Georgia, United States</p>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form fade-up">
+        <div class="cf-row">
+          <div class="cf-group">
+            <label>First name</label>
+            <input type="text" placeholder="Alex">
+          </div>
+          <div class="cf-group">
+            <label>Last name</label>
+            <input type="text" placeholder="Rivera">
+          </div>
+        </div>
+        <div class="cf-group">
+          <label>Email</label>
+          <input type="email" placeholder="you@email.com">
+        </div>
+        <div class="cf-group">
+          <label>Subject</label>
+          <select>
+            <option>General question</option>
+            <option>School partnership</option>
+            <option>Press & media</option>
+            <option>Feedback or ideas</option>
+            <option>Report a concern</option>
+          </select>
+        </div>
+        <div class="cf-group">
+          <label>Message</label>
+          <textarea placeholder="Tell us what's on your mind…"></textarea>
+        </div>
+        <button class="btn-primary" onclick="contactSubmit(this)">Send message →</button>
+        <div class="success-msg" id="contactSuccess">✅ Message sent! We'll reply within 2 business days.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Unfilter<span>.</span></span>
+        <p class="footer-desc">Helping teens and young adults build healthier relationships with social media — one mindful moment at a time.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <a href="#features" class="nav-link" data-page="features">Features</a>
+        <a href="#waitlist" class="nav-link" data-page="waitlist">Join waitlist</a>
+        <a href="#resources" class="nav-link" data-page="resources">Resources</a>
+        <a href="#">Pricing</a>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#about" class="nav-link" data-page="about">About</a>
+        <a href="#schools" class="nav-link" data-page="schools">For schools</a>
+        <a href="#contact" class="nav-link" data-page="contact">Contact</a>
+        <a href="#">Blog</a>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <a href="#">Privacy policy</a>
+        <a href="#">Terms of service</a>
+        <a href="#">Cookie settings</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Unfilter. All rights reserved.</span>
+      <span>Made with 💚 for the next generation</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+
+// Nav scroll shadow
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// Hamburger toggle
+const hamburger = document.getElementById('hamburger');
+if (hamburger) {
+  hamburger.addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+}
+function closeMobile() {
+  const menu = document.getElementById('mobileMenu');
+  if (menu) menu.classList.remove('open');
+}
+
+// ---- Page router (hash-based, single file) ----
+const PAGE_KEYS = ["home","about","features","resources","schools","waitlist","contact"];
+
+function showPage(key) {
+  if (!PAGE_KEYS.includes(key)) key = "home";
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById("page-" + key);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav-link").forEach(a => a.classList.remove("active"));
+  document.querySelectorAll('.nav-link[data-page="' + key + '"]').forEach(a => a.classList.add("active"));
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+  refreshFade();
+}
+
+function getPageFromHash() {
+  const hash = window.location.hash.replace("#", "");
+  return PAGE_KEYS.includes(hash) ? hash : "home";
+}
+
+window.addEventListener("hashchange", () => showPage(getPageFromHash()));
+document.addEventListener("DOMContentLoaded", () => showPage(getPageFromHash()));
+
+// Fade in on scroll (re-bound whenever a new page becomes visible)
+let fadeObserver;
+function refreshFade() {
+  if (fadeObserver) fadeObserver.disconnect();
+  fadeObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.page.active .fade-up').forEach(el => fadeObserver.observe(el));
+}
+
+// Form handlers
+function waitlistSubmit(btn) {
+  const name = document.getElementById('wlName').value.trim();
+  const email = document.getElementById('wlEmail').value.trim();
+  if (!name || !email) { alert('Please fill in your name and email.'); return; }
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('wlSuccess').style.display = 'block';
+    btn.style.display = 'none';
+  }, 800);
+}
+
+function schoolSubmit(btn) {
+  btn.textContent = 'Sending…'; btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('schoolSuccess').style.display = 'block';
+    btn.style.display = 'none';
+  }, 800);
+}
+
+function contactSubmit(btn) {
+  btn.textContent = 'Sending…'; btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('contactSuccess').style.display = 'block';
+    btn.style.display = 'none';
+  }, 800);
+}
+
+</script>
+</body>
+</html>
